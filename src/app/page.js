@@ -1,65 +1,51 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
+import React, { useState } from 'react';
+import { stations } from '../data/stations';
+import StationList from '../components/StationList';
+
+// Load map component dynamically, since react-leaflet is not SSR compatible
+const MapWithNoSSR = dynamic(() => import('../components/Map'), {
+  ssr: false,
+  loading: () => <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--card-bg)' }}>Ladataan karttaa...</div>
+});
 
 export default function Home() {
+  const [selectedStation, setSelectedStation] = useState(null);
+
+  const handleStationClick = (station) => {
+    setSelectedStation(station);
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="app-container">
+      <header className="header glass-panel" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <Image src="/logo.png" alt="Kaasua Kansalle Logo" width={80} height={80} style={{ marginBottom: '0.5rem' }} />
+        <h1>Kaasua Kansalle</h1>
+        <p style={{ color: 'var(--text-muted)', margin: '0.5rem 0 0 0' }}>Löydä biokaasun tankkausasemat Suomessa - Ei Gasumin asemia</p>
+      </header>
+
+      <main className="main-content">
+        <aside className="sidebar glass-panel">
+          <div style={{ padding: '1rem', borderBottom: '1px solid var(--card-border)', fontWeight: '600' }}>
+            Asemat ({stations.length})
+          </div>
+          <StationList 
+            stations={stations} 
+            onStationClick={handleStationClick} 
+            selectedStation={selectedStation} 
+          />
+        </aside>
+
+        <section className="map-container glass-panel">
+          <MapWithNoSSR 
+            stations={stations} 
+            selectedStation={selectedStation} 
+            onMarkerClick={handleStationClick} 
+          />
+        </section>
       </main>
     </div>
   );
